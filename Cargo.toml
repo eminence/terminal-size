@@ -26,7 +26,7 @@ targets = [
 rustix = { version = "1.1.2", features = ["termios"] }
 
 [target.'cfg(windows)'.dependencies.windows-sys]
-version = ">=0.52, <0.62"
+version = ">=0.52, <0.102"
 features = [
     "Win32_Foundation",
     "Win32_System_Console",
