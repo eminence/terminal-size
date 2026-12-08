@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        toolchain: [1.63.0, stable, beta, nightly]
+        toolchain: ["1.63", stable, beta, nightly]
         os: [ubuntu-24.04, macos-latest, windows-latest]
     steps:
       - name: Checkout repository
@@ -26,10 +26,10 @@ jobs:
         with:
           toolchain: ${{ matrix.toolchain }}
       - name: Generate lockfile
-        if: matrix.toolchain != '1.63.0'
+        if: matrix.toolchain != '1.63'
         run: cargo generate-lockfile
       - name: Generate lockfile (minimal-versions)
-        if: matrix.toolchain == '1.63.0'
+        if: matrix.toolchain == '1.63'
         run: cargo generate-lockfile -Z minimal-versions
         env:
           RUSTC_BOOTSTRAP: 1
@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        toolchain: [1.63.0, stable, beta, nightly]
+        toolchain: ["1.63", stable, beta, nightly]
         target: [aarch64-linux-android, i686-unknown-linux-gnu]
     steps:
       - name: Checkout repository
@@ -53,10 +53,10 @@ jobs:
           toolchain: ${{ matrix.toolchain }}
           targets: ${{ matrix.target }}
       - name: Generate lockfile
-        if: matrix.toolchain != '1.63.0'
+        if: matrix.toolchain != '1.63'
         run: cargo generate-lockfile
       - name: Generate lockfile (minimal-versions)
-        if: matrix.toolchain == '1.63.0'
+        if: matrix.toolchain == '1.63'
         run: cargo generate-lockfile -Z minimal-versions
         env:
           RUSTC_BOOTSTRAP: 1
@@ -69,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        toolchain: [1.63.0, stable, beta, nightly]
+        toolchain: ["1.63", stable, beta, nightly]
         os: [ubuntu-24.04, macos-latest]
     steps:
       - name: Checkout repository
@@ -81,10 +81,10 @@ jobs:
         with:
           toolchain: ${{ matrix.toolchain }}
       - name: Generate lockfile
-        if: matrix.toolchain != '1.63.0'
+        if: matrix.toolchain != '1.63'
         run: cargo generate-lockfile
       - name: Generate lockfile (minimal-versions)
-        if: matrix.toolchain == '1.63.0'
+        if: matrix.toolchain == '1.63'
         run: cargo generate-lockfile -Z minimal-versions
         env:
           RUSTC_BOOTSTRAP: 1
