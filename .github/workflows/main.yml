@@ -9,6 +9,10 @@ on:
     branches:
       - master
 
+env:
+  # Override the resolver setting in `.cargo/config.toml`.
+  CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: allow
+
 jobs:
   build:
     name: Build
@@ -21,18 +25,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Generate lockfile
+        env:
+          # Prefer compatible dependencies for Rust 1.63.
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: ${{ matrix.toolchain == '1.63' && 'fallback' || env.CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS }}
+        run: cargo generate-lockfile
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.toolchain }}
-      - name: Generate lockfile
-        if: matrix.toolchain != '1.63'
-        run: cargo generate-lockfile
-      - name: Generate lockfile (minimal-versions)
-        if: matrix.toolchain == '1.63'
-        run: cargo generate-lockfile -Z minimal-versions
-        env:
-          RUSTC_BOOTSTRAP: 1
       - name: Cargo build
         run: cargo build --locked
 
@@ -47,19 +48,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Generate lockfile
+        env:
+          # Prefer compatible dependencies for Rust 1.63.
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: ${{ matrix.toolchain == '1.63' && 'fallback' || env.CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS }}
+        run: cargo generate-lockfile
       - name: Install toolchain and targets
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.toolchain }}
           targets: ${{ matrix.target }}
-      - name: Generate lockfile
-        if: matrix.toolchain != '1.63'
-        run: cargo generate-lockfile
-      - name: Generate lockfile (minimal-versions)
-        if: matrix.toolchain == '1.63'
-        run: cargo generate-lockfile -Z minimal-versions
-        env:
-          RUSTC_BOOTSTRAP: 1
       - name: Cargo check (${{ matrix.target }})
         run: cargo check --target ${{ matrix.target }} --locked
 
@@ -74,19 +72,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Generate lockfile
+        env:
+          # Prefer compatible dependencies for Rust 1.63.
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: ${{ matrix.toolchain == '1.63' && 'fallback' || env.CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS }}
+        run: cargo generate-lockfile
       - name: Install faketty
         run: cargo install faketty
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.toolchain }}
-      - name: Generate lockfile
-        if: matrix.toolchain != '1.63'
-        run: cargo generate-lockfile
-      - name: Generate lockfile (minimal-versions)
-        if: matrix.toolchain == '1.63'
-        run: cargo generate-lockfile -Z minimal-versions
-        env:
-          RUSTC_BOOTSTRAP: 1
       - name: Cargo test (under faketty)
         run: faketty cargo test --locked -- --nocapture
